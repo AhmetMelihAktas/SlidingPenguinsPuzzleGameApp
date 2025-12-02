@@ -1,5 +1,11 @@
 package manupilation;
 
+/**
+ * Represents food items.
+ * Each food has a type, weight, and position on the grid.
+ *
+ * @author Arda Aksoy
+ */
 public class Food {
 
 	public enum FoodType {
@@ -57,6 +63,6 @@ public class Food {
 
 	@Override
 	public String toString() {
-		return "Food{" +"foodType=" + foodType + ", weight=" + weight + ", position=" + position + '}';
+		return "foodType=" + foodType + ", weight=" + weight + ", position=" + position;
 	}
 }
