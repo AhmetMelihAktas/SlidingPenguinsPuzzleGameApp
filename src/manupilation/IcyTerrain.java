@@ -249,7 +249,7 @@ public class IcyTerrain {
     // Scenario A: Food Collision
     if (target instanceof Food && slider instanceof Penguin) {
         // 1. Gather food
-        ((Penguin) slider).collectFood((Food) target);
+        ((Penguin) slider).addFood((Food) target);
         
         // 2. Remove food from terrain
         removeObjectAt(target.getX(), target.getY());
