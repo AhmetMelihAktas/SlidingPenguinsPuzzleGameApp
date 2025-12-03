@@ -6,11 +6,9 @@ package manupilation;
  *
  * @author Arda Aksoy
  */
-public class Food {
+public class Food implements ITerrain {
 
-	public enum FoodType {
-		KRILL, CRUSTECEAN, ANCHOVY, SQUID, MACKEREL
-	}
+	public enum FoodType {KRILL, CRUSTECEAN, ANCHOVY, SQUID, MACKEREL}
 
 	private FoodType foodType;
 	private int weight;
@@ -57,8 +55,39 @@ public class Food {
 		return position;
 	}
 
+	@Override
 	public void setPosition(Position position) {
-		this.position = position;
+		this.position = new Position(getPosition().getX(), getPosition().getY());
+	}
+
+	@Override
+	public void setPosition(int row, int col) {
+		this.position = new Position(row, col);
+	}
+
+	@Override
+	public void setPosition(int[] pos) {
+		this.position = new Position(pos[0], pos[1]);
+	}
+
+
+
+	@Override
+	public String getPseudoSymbol() {
+		switch (foodType) {
+			case KRILL:
+				return "Kr";
+			case CRUSTECEAN:
+				return "Cr";
+			case ANCHOVY:
+				return "An";
+			case SQUID:
+				return "Sq";
+			case MACKEREL:
+				return "Ma";
+			default:
+				return "Food";
+		}
 	}
 
 	@Override

@@ -9,6 +9,4 @@ public class EmptySquare implements ITerrain{
         row = i;
         column = j;
     }
-
-    
 }

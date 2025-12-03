@@ -1,4 +1,4 @@
 package manupilation;
 
-public class Penguin {
+public abstract class Penguin implements ITerrain {
 }

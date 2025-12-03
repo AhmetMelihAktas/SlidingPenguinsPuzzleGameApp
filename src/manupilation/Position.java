@@ -1,13 +1,14 @@
 package manupilation;
 
 /**
- * Represents a grid position for pieces in the Sliding Penguins Puzzle game.
+ * Represents a grid position.
  * Use either two integer coordinates (`new Position(x, y)` / `setPosition(x, y)`)
  * or a one-dimensional integer array (`new Position(new int[]{x, y})` /
  * `setPosition(new int[]{x, y})`).
  *
  * @author Arda Aksoy
  */
+
 public class Position {
 	private int x;
 	private int y;
@@ -53,8 +54,8 @@ public class Position {
 	}
 
 
-	public int[] getPosition() {
-		return new int[]{this.x, this.y};
+	public Position getPosition() {
+		return new Position(this.x, this.y);
 	}
 
 	public int getX() {
