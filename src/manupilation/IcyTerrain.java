@@ -3,14 +3,19 @@ package manupilation;
 import java.util.*;
 
 public class IcyTerrain {
-
-    private final int PENGUIN_COUNT = 3;
-    private final int HAZARD_COUNT = 15;
-    private final int FOOD_COUNT = 20;
+    
+    // Keep a static reference to the active terrain so other objects
+    // (like Penguins) can access the grid and removal methods.
+    public static IcyTerrain activeTerrain;
+    public static final int PENGUIN_COUNT = 3;
+    public static final int HAZARD_COUNT = 15;
+    public static final int FOOD_COUNT = 20;
     private TerrainGrid terrainGrid; 
     private Random random;
 
     public IcyTerrain() {
+        // set the active terrain reference for global access
+        IcyTerrain.activeTerrain = this;
         this.terrainGrid = new TerrainGrid();
         this.random = new Random();
         

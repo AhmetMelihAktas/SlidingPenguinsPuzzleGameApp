@@ -1,6 +1,7 @@
 package manupilation;
 
 import java.util.ArrayList;
+import java.util.Random;
 
 /**
  * Abstract class representing a Penguin.
@@ -15,6 +16,9 @@ public abstract class Penguin implements ITerrain {
 	private Position position;
 	private ArrayList<Food> foods;
 	private boolean isPossessed;
+    private boolean hasUsedSpecialPower = false;
+    
+	public enum Direction {UP, DOWN, LEFT, RIGHT}
 
 	public Penguin(String name, Position position) {
 		this.name = name;
@@ -24,14 +28,167 @@ public abstract class Penguin implements ITerrain {
 	}
 	
 
-	public abstract void slide(Direction direction);
+	public void slide(Direction direction) {
+		if (direction == null) return;
 
-	public enum Direction {
-		UP, DOWN, LEFT, RIGHT
+		int dr = 0, dc = 0;
+		switch (direction) {
+			case UP -> { dr = -1; dc = 0; }
+			case DOWN -> { dr = 1; dc = 0; }
+			case LEFT -> { dr = 0; dc = -1; }
+			case RIGHT -> { dr = 0; dc = 1; }
+		}
+
+		IcyTerrain terrain = IcyTerrain.activeTerrain;
+		if (terrain == null) {
+            System.out.println("No active terrain.");
+        }
+
+		TerrainGrid grid = terrain.getTerrainGrid();
+
+		boolean keepSliding = true;
+		while (keepSliding) {
+			int currentRow = this.getPosition().getX();
+			int currentCol = this.getPosition().getY();
+
+			int nextRow = currentRow + dr;
+			int nextCol = currentCol + dc;
+
+			if (nextRow < 0 || nextRow >= 10 || nextCol < 0 || nextCol >= 10) {
+				terrain.removeObjectAt(currentRow, currentCol);
+				break;
+			}
+
+			ITerrain nextObj = grid.getObjectAt(nextRow, nextCol);
+
+			if (nextObj instanceof Hazard) {
+				try {
+					((Hazard) nextObj).interact(this, direction);
+				} catch (Exception e) {
+					System.out.println("Error with interaction");
+				}
+				break;
+			} else if (nextObj instanceof Food) {
+				Food food = (Food) nextObj;
+				this.addFood(food);
+
+				terrain.removeObjectAt(nextRow, nextCol);
+				grid.placeObject(nextRow, nextCol, this);
+				terrain.removeObjectAt(currentRow, currentCol);
+				break;
+			} else if (nextObj instanceof EmptySquare) {
+				grid.placeObject(nextRow, nextCol, this);
+				terrain.removeObjectAt(currentRow, currentCol);
+				continue;
+			} 
+            else {
+				break;
+			}
+		}
 	}
+
 	
 
-	public abstract void slide();
+	public void slide() {
+		if (!hasUsedSpecialPower) {
+            // 50% chance to use special power
+			if (shouldUseSpecialPower()) {
+				specialPower();
+				return;
+			}
+		} 
+
+
+		IcyTerrain terrain = IcyTerrain.activeTerrain;
+		if (terrain == null) return;
+
+		TerrainGrid grid = terrain.getTerrainGrid();
+		int r = this.getPosition().getX();
+		int c = this.getPosition().getY();
+
+		Direction foodDir = findDirectionToFood(grid, r, c);
+		if (foodDir != null) {
+			slide(foodDir);
+			return;
+		}
+
+		ArrayList<Direction> safeDirs = findSafeDirections(grid, r, c, 4);
+		Direction chosen = chooseDirection(safeDirs);
+		slide(chosen);
+	}
+
+	private boolean shouldUseSpecialPower() {
+		Random rnd = new Random();
+		boolean use = rnd.nextBoolean();
+		if (use) {
+			hasUsedSpecialPower = true;
+		}
+		return use;
+	}
+
+
+	private Direction findDirectionToFood(TerrainGrid grid, int r, int c) {
+		for (Direction dir : Direction.values()) {
+			int dr = 0, dc = 0;
+			switch (dir) {
+				case UP -> { dr = -1; dc = 0; }
+				case DOWN -> { dr = 1; dc = 0; }
+				case LEFT -> { dr = 0; dc = -1; }
+				case RIGHT -> { dr = 0; dc = 1; }
+			}
+
+			int rr = r + dr;
+			int cc = c + dc;
+
+			while (rr >= 0 && rr < grid.getRows() && cc >= 0 && cc < grid.getCols()) {
+				ITerrain obj = grid.getObjectAt(rr, cc);
+				if (obj instanceof EmptySquare) {
+					rr += dr; cc += dc;
+					continue;
+				}
+
+				if (obj instanceof Food) return dir;
+				break; // blocked by other object
+			}
+		}
+		return null;
+	}
+
+
+	private ArrayList<Direction> findSafeDirections(TerrainGrid grid, int r, int c, int range) {
+		ArrayList<Direction> safeDirs = new ArrayList<>();
+		for (Direction dir : Direction.values()) {
+			int dr = 0, dc = 0;
+			switch (dir) {
+				case UP -> { dr = -1; dc = 0; }
+				case DOWN -> { dr = 1; dc = 0; }
+				case LEFT -> { dr = 0; dc = -1; }
+				case RIGHT -> { dr = 0; dc = 1; }
+			}
+
+			boolean hazardous = false;
+			for (int step = 1; step <= range; step++) {
+				int rr = r + dr * step;
+				int cc = c + dc * step;
+				if (rr < 0 || rr >= grid.getRows() || cc < 0 || cc >= grid.getCols()) break;
+				ITerrain obj = grid.getObjectAt(rr, cc);
+				if (obj instanceof Hazard) { hazardous = true; break; }
+			}
+
+			if (!hazardous) safeDirs.add(dir);
+		}
+		return safeDirs;
+	}
+
+
+	private Direction chooseDirection(ArrayList<Direction> safeDirs) {
+		Random rnd = new Random();
+		if (safeDirs == null || safeDirs.isEmpty()) {
+			Direction[] all = Direction.values();
+			return all[rnd.nextInt(all.length)];
+		}
+		return safeDirs.get(rnd.nextInt(safeDirs.size()));
+	}
 
 	public abstract void specialPower();
 	
