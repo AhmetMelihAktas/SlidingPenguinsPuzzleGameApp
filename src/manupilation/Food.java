@@ -34,7 +34,7 @@ public class Food implements ITerrain {
 			this.position = new Position(other.position);
 		}
 	}
-
+	
 	public FoodType getFoodType() {
 		return foodType;
 	}
