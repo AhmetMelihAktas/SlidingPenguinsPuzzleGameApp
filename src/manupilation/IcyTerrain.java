@@ -2,23 +2,19 @@ package manupilation;
 
 import java.util.*;
 
+import manupilation.Penguin.Direction;
+
 public class IcyTerrain {
-    
-    // Keep a static reference to the active terrain so other objects
-    // (like Penguins) can access the grid and removal methods.
-    public static IcyTerrain activeTerrain;
-    public static final int PENGUIN_COUNT = 3;
-    public static final int HAZARD_COUNT = 15;
-    public static final int FOOD_COUNT = 20;
+
+    private final int PENGUIN_COUNT = 3;
+    private final int HAZARD_COUNT = 15;
+    private final int FOOD_COUNT = 20;
     private TerrainGrid terrainGrid; 
     private Random random;
 
     public IcyTerrain() {
-        // set the active terrain reference for global access
-        IcyTerrain.activeTerrain = this;
         this.terrainGrid = new TerrainGrid();
         this.random = new Random();
-        
         generateTerrain();
     }
 
@@ -49,7 +45,7 @@ public class IcyTerrain {
             return true;
         }
 
-        // If are is full return false
+        // If area is full return false
         return false;
     }
 
@@ -149,28 +145,20 @@ public class IcyTerrain {
     }
 
     private Food generateRandomFood() {
-        // Food sınıfının constructor'ı random ağırlık ve tip belirliyor varsayıyoruz
         return new Food(); 
     }
 
-    private void moveOneStep(ISlidable slider, int oldR, int oldC, int newR, int newC) {
-        // 1. Grid'den eski konumu sil (Boşalt)
+    private void moveOneStep(IMove slider, int oldR, int oldC, int newR, int newC) {
         removeObjectAt(oldR, oldC);
-        
-        // 2. Yeni konuma nesneyi koy
-        // Not: placeObjectAt kullanmıyoruz çünkü o çakışma kontrolü yapıyor.
-        // Biz zaten slideObject içinde yolun boş olduğunu kontrol ettik.
         terrainGrid.placeObject(newR, newC, (ITerrain) slider);
     }
 
-    private void handleFallIntoWater(ISlidable slider) {
-        // Nesne haritadan siliniyor
+    private void handleFallIntoWater(IMove slider) {
         int r = slider.getX();
         int c = slider.getY();
         removeObjectAt(r, c);
         
-        System.out.println(slider.getPseudoSymbol() + " suya düştü!");
-        // Eğer penguense "game over" veya "can azalma" mantığı eklenebilir.
+        System.out.println(slider.getPseudoSymbol() + " fall into water!");
     }
 
     private boolean isValidCoordinate(int r, int c) {
@@ -191,11 +179,39 @@ public class IcyTerrain {
         return terrainGrid;
     }
 
+    
     // =============================================================
-    // SECTION 5: SLIDING
+    // SECTION 5: MOVING
     // =============================================================
 
 
+    // Special case for RoyalPenguin (1 step move)
+    public void moveRoyalOneStep(RoyalPenguin rp, Direction dir) {
+        int r = rp.getX();
+        int c = rp.getY();
+        
+        int nextR = r + dir.getDeltaRow();
+        int nextC = c + dir.getDeltaCol();
+
+        // Border check
+        if (!isValidCoordinate(nextR, nextC)) {
+            handleFallIntoWater(rp);
+            return;
+        }
+
+        // Target check
+        ITerrain target = terrainGrid.getObjectAt(nextR, nextC);
+        
+        // If EmptySquare, move
+        if (target instanceof EmptySquare) {
+            moveOneStep(rp, r, c, nextR, nextC);
+        } else {
+
+            resolveCollision(rp, target, dir);
+        }
+    }
+
+    // General sliding method
     public void slideObject(ISlidable slider, Direction dir) {
         boolean keepSliding = true;
 
@@ -218,6 +234,40 @@ public class IcyTerrain {
             // 2. What's in the next cell?
             ITerrain target = terrainGrid.getObjectAt(nextRow, nextCol);
 
+            boolean jumpSuccess = false;
+
+            // If RockhopperPenguin faces with Hazard, check jump ability
+            if (slider instanceof RockhopperPenguin && target instanceof Hazard) {
+                RockhopperPenguin rp = (RockhopperPenguin) slider;
+                
+                // Is ability active?
+                if (rp.isPreparedToJump()) {
+                    
+                    // Look for landing zone
+                    int jumpRow = nextRow + dir.getDeltaRow();
+                    int jumpCol = nextCol + dir.getDeltaCol();
+
+                    // Where is landing zone?
+                    if (isValidCoordinate(jumpRow, jumpCol)) {
+                        ITerrain jumpTarget = terrainGrid.getObjectAt(jumpRow, jumpCol);
+                        
+                        // Will jump if landing zone is EmptySquare
+                        if (jumpTarget instanceof EmptySquare) {
+                            moveOneStep(slider, currentRow, currentCol, jumpRow, jumpCol);
+                            rp.setPreparedToJump(false); 
+                            jumpSuccess = true;
+                        }
+                    } else {
+                        handleFallIntoWater(slider);
+                        keepSliding = false;
+                        break;
+                    }
+                }
+            }
+
+            if (jumpSuccess) {
+                continue; // Continue sliding from new position
+            }
             // if EmptySquare, move
             boolean isPassable = (target instanceof EmptySquare);
             
@@ -232,7 +282,7 @@ public class IcyTerrain {
                 // No collision, move one step
                 moveOneStep(slider, currentRow, currentCol, nextRow, nextCol);
                 
-                // Special ability check (King/Emperor Penguin)
+                // Special ability check (King Penguin / Emperor Penguin)
                 if (slider.shouldStopEarly()) { 
                     keepSliding = false; 
                 }
@@ -244,17 +294,18 @@ public class IcyTerrain {
         }
     }
 
+
     // =============================================================
     // SECTION 6: COLLISION 
     // =============================================================
 
 
-    private void resolveCollision(ISlidable slider, ITerrain target, Direction dir) {
+    private void resolveCollision(IMove slider, ITerrain target, Direction dir) {
     
     // Scenario A: Food Collision
     if (target instanceof Food && slider instanceof Penguin) {
         // 1. Gather food
-        ((Penguin) slider).addFood((Food) target);
+        ((Penguin) slider).collectFood((Food) target);
         
         // 2. Remove food from terrain
         removeObjectAt(target.getX(), target.getY());
@@ -278,7 +329,7 @@ public class IcyTerrain {
     }
 }
 
-    private void handleHazardCollision(ISlidable slider, Hazard hazard, Direction dir) {
+    private void handleHazardCollision(IMove slider, Hazard hazard, Direction dir) {
     
     // 1. HoleInIce 
     if (hazard instanceof HoleInIce) {
