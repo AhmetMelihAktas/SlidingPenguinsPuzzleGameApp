@@ -1,6 +1,6 @@
 package manupilation;
 
-public class EmptySquare implements ITerrain{
+public class EmptySquare {
 
     int row;
     int column;
