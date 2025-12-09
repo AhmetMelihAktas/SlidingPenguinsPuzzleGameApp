@@ -16,7 +16,8 @@ public abstract class Penguin implements ITerrain {
 	private Position position;
 	private ArrayList<Food> foods;
 	private boolean isPossessed;
-    private boolean hasUsedSpecialPower = false;
+	private boolean isStunned;
+    private boolean hasUsedSpecialPower;
     
 	public enum Direction {UP, DOWN, LEFT, RIGHT}
 
@@ -25,10 +26,18 @@ public abstract class Penguin implements ITerrain {
 		this.position = new Position(position);
 		this.foods = new ArrayList<>();
 		this.isPossessed = false;
+		isStunned = false;
+		hasUsedSpecialPower = false;
 	}
 	
 
 	public void slide(Direction direction) {
+		// Skip movement if stunned
+		if (isStunned) {
+			isStunned = false;
+			return;
+		}
+
 		if (direction == null) return;
 
 		int dr = 0, dc = 0;
@@ -85,15 +94,25 @@ public abstract class Penguin implements ITerrain {
 				break;
 			}
 		}
+
+		// Reset stun flag after movement
+		isStunned = false;
 	}
 
 	
 
 	public void slide() {
+		// Skip movement if stunned
+		if (isStunned) {
+			isStunned = false;
+			return;
+		}
+
 		if (!hasUsedSpecialPower) {
             // 50% chance to use special power
 			if (shouldUseSpecialPower()) {
 				specialPower();
+				isStunned = false;
 				return;
 			}
 		} 
@@ -115,6 +134,9 @@ public abstract class Penguin implements ITerrain {
 		ArrayList<Direction> safeDirs = findSafeDirections(grid, r, c, 4);
 		Direction chosen = chooseDirection(safeDirs);
 		slide(chosen);
+
+		// Reset stun flag after movement
+		isStunned = false;
 	}
 
 	private boolean shouldUseSpecialPower() {
@@ -188,6 +210,13 @@ public abstract class Penguin implements ITerrain {
 			return all[rnd.nextInt(all.length)];
 		}
 		return safeDirs.get(rnd.nextInt(safeDirs.size()));
+	}
+
+	/**
+	 * Stuns the penguin, no movement for next turn.
+	 */
+	public void stun() {
+		isStunned = true;
 	}
 
 	public abstract void specialPower();
@@ -270,6 +299,13 @@ public abstract class Penguin implements ITerrain {
 
 	public boolean isPossessed() {
 		return isPossessed;
+	}
+	/**
+	 * return true if stunned.
+	 * @return isStunned?
+	 */
+	public boolean isStunned() {
+		return isStunned;
 	}
 	
 
