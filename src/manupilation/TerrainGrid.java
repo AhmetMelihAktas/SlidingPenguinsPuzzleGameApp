@@ -13,6 +13,7 @@ public class TerrainGrid {
         initializeGrid();
     }
 
+    // Initialize the grid with EmptySquare objects
     private void initializeGrid() {
         for (int i = 0; i < ROWS; i++) {
             List<ITerrain> row = new ArrayList<>();
@@ -23,21 +24,24 @@ public class TerrainGrid {
         }
     } 
 
+    // Place object at specific position
     public boolean placeObject(int row, int col, ITerrain obj) {
         if (isValidCoordinate(row, col)) {
             grid.get(row).set(col, obj);
-            obj.setPosition(row, col); //setPosition for penguin (Which stores penguins's position)
+            obj.setPosition(row, col); 
             return true;
         }
         return false;
     }
 
+    // Remove object at specific position
     public void removeObject(int row, int col) {
         if (isValidCoordinate(row, col)) {
             grid.get(row).set(col, new EmptySquare(row, col));
         }
     }
 
+    // Get object at specific position
     public ITerrain getObjectAt(int row, int col) {
         if (isValidCoordinate(row, col)) {
             return grid.get(row).get(col);
@@ -45,6 +49,7 @@ public class TerrainGrid {
         return null; 
     }
 
+    // For Displaying the Grid in Console
     public void printGrid() {
 
         System.out.println("   -----------------------------------------");
@@ -56,7 +61,7 @@ public class TerrainGrid {
                 // 3-4 karakterlik bir alan ayırıp sembolü basıyoruz
                 System.out.printf(" %-3s", obj.getPseudoSymbol()); //getPseudoSymbol method not writed here
             }
-            System.out.println("|"); // Satır sonu
+            System.out.println("|"); 
         }
         System.out.println("   -----------------------------------------");
     }
