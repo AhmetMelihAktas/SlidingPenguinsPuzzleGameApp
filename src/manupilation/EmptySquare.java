@@ -1,12 +1,33 @@
 package manupilation;
 
-public class EmptySquare {
+/**
+ * Represents an empty cell on the grid.
+ * It implements ITerrainObject to be stored in the generic list.
+ */
+public class EmptySquare implements ITerrain {
 
-    int row;
-    int column;
+    private int row;
+    private int col;
 
-    public EmptySquare(int i, int j) {
-        row = i;
-        column = j;
+    public EmptySquare(int row, int col) {
+        this.row = row;
+        this.col = col;
+    }
+
+    @Override
+    public String getPseudoSymbol() {
+        return "   "; // Returns blank space or "1" as per legacy requirement
+    }
+
+    @Override
+    public int getX() { return row; }
+
+    @Override
+    public int getY() { return col; }
+
+    @Override
+    public void setPosition(int x, int y) {
+        this.row = x;
+        this.col = y;
     }
 }
