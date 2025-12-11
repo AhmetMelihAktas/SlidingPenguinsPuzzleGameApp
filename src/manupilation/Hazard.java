@@ -1,5 +1,8 @@
 package manupilation;
 
+
+//NOTE 11.12.2025: Currently default constructor used for all hazards
+
 /**
  * Base Hazard class. Subclasses should override `interact` to implement
  * behavior when a Penguin interacts with the hazard.

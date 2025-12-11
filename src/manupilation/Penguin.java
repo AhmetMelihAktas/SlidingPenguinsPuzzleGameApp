@@ -29,6 +29,15 @@ public abstract class Penguin implements ITerrain {
 		isStunned = false;
 		hasUsedSpecialPower = false;
 	}
+
+	public Penguin(String name) { //Alternative constructor
+		this.name = name;
+		this.position = new Position(); // Default to (0, 0)
+		this.foods = new ArrayList<>();
+		this.isPossessed = false;
+		isStunned = false;
+		hasUsedSpecialPower = false;
+	}
 	
 
 	public void slide(Direction direction) {
@@ -219,7 +228,10 @@ public abstract class Penguin implements ITerrain {
 		isStunned = true;
 	}
 
-	public abstract void specialPower();
+	public void specialPower() {} //Do nothing because i don't know what arda intended this for
+	public String getPseudoSymbol() { return name; }
+	public int getX() { return position.getX(); }
+	public int getY() { return position.getY(); }
 	
 	/**
 	 * Gets the total weight of all foods collected by this penguin.
@@ -273,7 +285,7 @@ public abstract class Penguin implements ITerrain {
 	}
 	
 
-	@Override
+	// @Override
 	public Position getPosition() {
 		return new Position(position);
 	}
@@ -285,13 +297,13 @@ public abstract class Penguin implements ITerrain {
 	}
 	
 
-	@Override
+	// @Override
 	public void setPosition(int[] pos) {
 		this.position = new Position(pos);
 	}
 	
 
-	@Override
+	// @Override
 	public void setPosition(Position position) {
 		this.position = new Position(position);
 	}

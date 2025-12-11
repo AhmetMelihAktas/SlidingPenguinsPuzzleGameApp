@@ -1,5 +1,5 @@
 package manupilation;
 
-public class SeaLion {
+public class SeaLion extends Hazard {
     
 }

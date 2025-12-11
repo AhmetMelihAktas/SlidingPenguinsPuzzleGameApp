@@ -19,6 +19,7 @@ public class Food implements ITerrain {
 		this.weight = weight;
 		this.position = position;
 	}
+	
 
 
 	public Food(Food other) {
@@ -34,6 +35,15 @@ public class Food implements ITerrain {
 			this.position = new Position(other.position);
 		}
 	}
+
+	
+	public Food() { //Random constructor
+		this.foodType = FoodType.values()[new java.util.Random().nextInt(FoodType.values().length)];
+		this.weight = new java.util.Random().nextInt(5) + 1; // Random weight between 1 and 5
+		this.position = new Position(0, 0); // Default position, can be updated later
+	}
+	
+
 	
 	public FoodType getFoodType() {
 		return foodType;
@@ -55,20 +65,21 @@ public class Food implements ITerrain {
 		return position;
 	}
 
-	@Override
-	public void setPosition(Position position) {
-		this.position = new Position(getPosition().getX(), getPosition().getY());
-	}
 
 	@Override
 	public void setPosition(int row, int col) {
 		this.position = new Position(row, col);
 	}
 
-	@Override
-	public void setPosition(int[] pos) {
-		this.position = new Position(pos[0], pos[1]);
+	public int getX() {
+		return position.getX();
 	}
+
+	public int getY() {
+		return position.getY();
+	}
+
+
 
 
 

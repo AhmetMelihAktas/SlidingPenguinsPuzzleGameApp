@@ -1,5 +1,5 @@
 package manupilation;
 
-public class LightIceBlock {
+public class LightIceBlock extends Hazard {
     
 }
