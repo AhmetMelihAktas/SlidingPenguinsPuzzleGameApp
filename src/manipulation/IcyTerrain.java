@@ -1,5 +1,7 @@
 package manipulation;
 
+import java.util.ArrayList; // ArrayList importu gerekli
+import java.util.List;
 import java.util.Random;
 import manipulation.Penguin.Direction;
 
@@ -13,6 +15,9 @@ public class IcyTerrain {
     private ObjectGenerator objectGenerator;
     private Random random;
 
+    // Listeyi burada tanımlıyoruz ama henüz 'null'
+    private List<Penguin> allPenguins;
+
     public static IcyTerrain activeTerrain; 
 
     private final int PENGUIN_COUNT = 3;
@@ -24,6 +29,10 @@ public class IcyTerrain {
         this.terrainGrid = new TerrainGrid();
         this.objectGenerator = new ObjectGenerator();
         this.random = new Random();
+        
+        // --- HATA BURADAYDI: LİSTE BAŞLATILMAMIŞTI ---
+        // Bu satırı ekleyerek NullPointerException hatasını çözüyoruz:
+        this.allPenguins = new ArrayList<>(); 
         
         generateTerrain();
     }
@@ -38,15 +47,30 @@ public class IcyTerrain {
     private void placePenguins() {
         int placedCount = 0;
         String[] names = {"P1", "P2", "P3"};
+        
+        // Artık 'null' olmadığı için güvenle temizleyebiliriz
+        allPenguins.clear(); 
+
         while (placedCount < PENGUIN_COUNT) {
             int r = random.nextInt(10);
             int c = random.nextInt(10);
             boolean isEdge = (r == 0 || r == 9 || c == 0 || c == 9);
+            
             if (isEdge) {
                 Penguin p = objectGenerator.generateRandomPenguin(names[placedCount]);
-                if (placeObjectAt(r, c, p)) placedCount++;
+                
+                if (placeObjectAt(r, c, p)) {
+                    allPenguins.add(p);
+                    placedCount++;
+                }
             }
         }
+    }
+
+    // --- LİSTEYİ DIŞARIYA GÜVENLE VERMEK İÇİN ---
+    public List<Penguin> getAllPenguins() {
+        if (allPenguins == null) return new ArrayList<>();
+        return new ArrayList<>(allPenguins); 
     }
 
     private void placeHazards() {
@@ -68,7 +92,7 @@ public class IcyTerrain {
     }
 
     // =============================================================
-    // MOVEMENT ENGINE
+    // MOVEMENT ENGINE (Aynen Kalıyor)
     // =============================================================
 
     public void slideObject(ITerrain slider, Direction dir) {
@@ -85,7 +109,6 @@ public class IcyTerrain {
             int nextRow = currentRow + dr;
             int nextCol = currentCol + dc;
 
-            // 1. Check Bounds (Water)
             if (!isValidCoordinate(nextRow, nextCol)) {
                 handleFallIntoWater(slider);
                 keepSliding = false;
@@ -94,7 +117,6 @@ public class IcyTerrain {
 
             ITerrain target = terrainGrid.getObjectAt(nextRow, nextCol);
 
-            // Rockhopper Jump Logic
             boolean jumpSuccess = false;
             if (slider instanceof RockhopperPenguin && target instanceof Hazard) {
                 RockhopperPenguin rp = (RockhopperPenguin) slider;
@@ -115,7 +137,6 @@ public class IcyTerrain {
             }
             if (jumpSuccess) continue; 
 
-            // Normal Move
             boolean isPassable = (target instanceof EmptySquare);
             if (target instanceof HoleInIce && ((HoleInIce) target).isPlugged()) {
                  isPassable = true;
@@ -134,16 +155,13 @@ public class IcyTerrain {
     }
 
     private void resolveCollision(ITerrain slider, ITerrain target, Direction dir) {
-        // Scenario A: Penguin eats Food
         if (slider instanceof Penguin && target instanceof Food) {
             Penguin p = (Penguin) slider;
             Food f = (Food) target;
             
             p.addFood(f); 
-            removeObjectAt(target.getX(), target.getY()); // Remove food
+            removeObjectAt(target.getX(), target.getY()); 
             
-            // --- MESSAGE FORMAT UPDATED HERE ---
-            // Convert enum (e.g. ANCHOVY) to Title Case (Anchovy)
             String rawName = f.getFoodType().toString();
             String foodName = rawName.charAt(0) + rawName.substring(1).toLowerCase();
 
@@ -153,13 +171,11 @@ public class IcyTerrain {
             return;
         }
 
-        // Scenario B: Penguin bumps Penguin
         if (slider instanceof Penguin && target instanceof Penguin) {
             slideObject(target, dir); 
             return;
         }
 
-        // Scenario C: Hazards
         if (target instanceof Hazard) {
             handleHazardCollision(slider, (Hazard) target, dir);
         }
@@ -208,7 +224,6 @@ public class IcyTerrain {
         }
     }
 
-    // Helpers
     private void moveOneStep(ITerrain obj, int newR, int newC) {
         int oldR = obj.getX();
         int oldC = obj.getY();

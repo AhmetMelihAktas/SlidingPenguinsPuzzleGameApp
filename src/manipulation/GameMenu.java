@@ -198,10 +198,13 @@ public class GameMenu {
     }
 
     private void displayScoreboard() {
-        // Scoreboard logic needs to access all penguins (even dead ones).
-        // Since we only find on map, dead ones are lost. 
-        // For now, this is a placeholder.
-        System.out.println("SCOREBOARD FOR THE PENGUINS *****");
+        // ARTIK BOŞ DEĞİL
+        // IcyTerrain'den tüm penguenlerin listesini al (Ölüler dahil)
+        List<Penguin> allPenguins = icyTerrain.getAllPenguins();
+        
+        // ScoreBoard sınıfını kullan
+        output.ScoreBoard sb = new output.ScoreBoard();
+        sb.displayScores(allPenguins);
     }
 
     private boolean askYesNo(String msg) {
