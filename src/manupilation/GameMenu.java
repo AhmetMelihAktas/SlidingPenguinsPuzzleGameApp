@@ -107,28 +107,89 @@ public class GameMenu {
 
     /**
      * Handles logic for AI (Non-Player Characters).
+     * Corrected to follow assignment rules
      */
     private void handleAiLogic(Penguin p) {
-        // AI decides whether to use ability (e.g., 30% chance)
-        boolean useAbility = Math.random() < 0.3;
+        // 1. Decide the best direction based on priorities (Food > Safe > Hazard > Water)
+        Direction bestDir = decideAiDirection(p);
+        
+        // 2. Determine Ability Usage
+        // 30% base chance
+        boolean useAbility = Math.random() < 0.3; 
 
+        // Rockhopper Exception
+        // "The first time they decide to move in the direction of a hazard, they will automatically use their action."
         if (p instanceof RockhopperPenguin) {
+            ITerrain target = getObjectInDirection(p, bestDir);
+            if (target instanceof Hazard) {
+                useAbility = true; // Force ability if heading towards a hazard
+            }
             ((RockhopperPenguin) p).setPreparedToJump(useAbility);
         }
 
-        // AI chooses a random valid direction (simplified AI)
-        Direction dir = Direction.values()[(int)(Math.random() * 4)];
-        
-        System.out.println(p.getPseudoSymbol() + " chooses to move " + dir);
+        System.out.println(p.getPseudoSymbol() + " chooses to move " + bestDir);
 
+        // 3. Execute Move
         if (useAbility && p instanceof RoyalPenguin) {
             System.out.println(p.getPseudoSymbol() + " uses Safe Step.");
-            icyTerrain.moveRoyalOneStep((RoyalPenguin) p, dir);
+            icyTerrain.moveRoyalOneStep((RoyalPenguin) p, bestDir);
         } else {
-            icyTerrain.slideObject(p, dir);
+            if (useAbility && !(p instanceof RockhopperPenguin)) {
+                 System.out.println(p.getPseudoSymbol() + " activated Special Action.");
+            }
+            // Rockhopper's ability is handled inside IcyTerrain.slideObject via 'preparedToJump' flag
+            icyTerrain.slideObject(p, bestDir);
         }
     }
 
+    /**
+     * Helper to decide AI movement based on priority rules
+     * Priority: Food > Empty > Hazard (Non-Hole) > Water/Hole
+     */
+    private Direction decideAiDirection(Penguin p) {
+        java.util.List<Direction> foodDirs = new java.util.ArrayList<>();
+        java.util.List<Direction> emptyDirs = new java.util.ArrayList<>();
+        java.util.List<Direction> hazardDirs = new java.util.ArrayList<>(); // Non-Hole hazards
+        java.util.List<Direction> deathDirs = new java.util.ArrayList<>();  // Water or Hole
+
+        for (Direction dir : Direction.values()) {
+            ITerrain target = getObjectInDirection(p, dir);
+
+            if (target == null) { // Out of bounds (Water)
+                deathDirs.add(dir);
+            } else if (target instanceof Food) {
+                foodDirs.add(dir);
+            } else if (target instanceof EmptySquare) {
+                emptyDirs.add(dir);
+            } else if (target instanceof Hazard) {
+                if (target instanceof HoleInIce && !((HoleInIce) target).isPlugged()) {
+                    deathDirs.add(dir); // Open hole is same as water
+                } else {
+                    hazardDirs.add(dir); // Other hazards (can be hit if necessary)
+                }
+            } else {
+                emptyDirs.add(dir); // Default fallback (e.g. Plugged Hole)
+            }
+        }
+
+        // Selection Logic 
+        if (!foodDirs.isEmpty()) return pickRandom(foodDirs);   // 1. Prioritize Food
+        if (!emptyDirs.isEmpty()) return pickRandom(emptyDirs); // 2. Safe Move
+        if (!hazardDirs.isEmpty()) return pickRandom(hazardDirs); // 3. Hazard (except Hole)
+        return pickRandom(deathDirs); // 4. Water/Hole (No choice)
+    }
+
+    // Helper to simulate "What is in that direction?"
+    private ITerrain getObjectInDirection(Penguin p, Direction dir) {
+        int r = p.getX() + dir.getDeltaRow();
+        int c = p.getY() + dir.getDeltaCol();
+        return icyTerrain.getTerrainGrid().getObjectAt(r, c); // Returns null if out of bounds
+    }
+
+    private Direction pickRandom(java.util.List<Direction> dirs) {
+        if (dirs.isEmpty()) return Direction.UP; // Should not happen
+        return dirs.get((int)(Math.random() * dirs.size()));
+    }
     // --- Helper Methods ---
 
     private Penguin findPenguinOnMap(String name) {
