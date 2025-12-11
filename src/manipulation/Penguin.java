@@ -12,24 +12,19 @@ import java.util.ArrayList;
 public abstract class Penguin implements ITerrain {
 	
 	private String name;
-	private Position position;
+	private int xPosition;
+	private int yPosition;
 	private ArrayList<Food> foods;
 	private boolean isPossessed;
 	private boolean isStunned;
     
 	public enum Direction {UP, DOWN, LEFT, RIGHT}
 
-	public Penguin(String name, Position position) {
-		this.name = name;
-		this.position = new Position(position);
-		this.foods = new ArrayList<>();
-		this.isPossessed = false;
-		isStunned = false;
-	}
 
-	public Penguin(String name) { //Alternative constructor
+	public Penguin(String name) {
 		this.name = name;
-		this.position = new Position(); // Default to (0, 0)
+		this.xPosition = 0;
+		this.yPosition = 0;
 		this.foods = new ArrayList<>();
 		this.isPossessed = false;
 		isStunned = false;
@@ -46,8 +41,12 @@ public abstract class Penguin implements ITerrain {
 
 	public void specialPower() {} //Do nothing because i don't know what arda intended this for
 	public String getPseudoSymbol() { return name; }
-	public int getX() { return position.getX(); }
-	public int getY() { return position.getY(); }
+
+	@Override
+	public int getX() { return xPosition; }
+
+	@Override
+	public int getY() { return yPosition; }
 	
 	/**
 	 * Gets the total weight of all foods collected by this penguin.
@@ -100,31 +99,12 @@ public abstract class Penguin implements ITerrain {
 		this.name = name;
 	}
 	
-
-	// @Override
-	public Position getPosition() {
-		return new Position(position);
-	}
-	
-
 	@Override
 	public void setPosition(int row, int col) {
-		this.position = new Position(row, col);
+		this.xPosition = row;
+		this.yPosition = col;
 	}
 	
-
-	// @Override
-	public void setPosition(int[] pos) {
-		this.position = new Position(pos);
-	}
-	
-
-	// @Override
-	public void setPosition(Position position) {
-		this.position = new Position(position);
-	}
-	
-
 	public boolean isPossessed() {
 		return isPossessed;
 	}

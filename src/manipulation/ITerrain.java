@@ -4,6 +4,8 @@ package manipulation;
  * Common interface for all objects on the map (Penguins, Food, Hazards, EmptySquare).
  * It ensures every object knows its position and has a symbol for display.
  */
+
+//When initially created, objects are at 0-0, their position is then set by setx and sety
 public interface ITerrain {
 
     /**

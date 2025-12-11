@@ -3,8 +3,8 @@ package manipulation;
 
 
 public abstract class Hazard implements ITerrain {
-	int xPosition = 0;
-	int yPosition = 0;
+	private int xPosition = 0;
+	private int yPosition = 0;
 
 	public abstract String getPseudoSymbol();
 

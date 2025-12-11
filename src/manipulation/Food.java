@@ -12,15 +12,16 @@ public class Food implements ITerrain {
 
 	private FoodType foodType;
 	private int weight;
-	private Position position;
+	private int xPosition = 0;
+	private int yPosition = 0;
 
-	public Food(FoodType foodType, int weight, Position position) {
+	public Food(FoodType foodType, int weight, int row, int col) {
 		this.foodType = foodType;
 		this.weight = weight;
-		this.position = position;
+		this.xPosition = row;
+		this.yPosition = col;
 	}
 	
-
 
 	public Food(Food other) {
 		if (other == null) {
@@ -28,19 +29,16 @@ public class Food implements ITerrain {
 		}
 		this.foodType = other.foodType;
 		this.weight = other.weight;
-		if (other.position == null) {
-			this.position = null;
-		} 
-        else {
-			this.position = new Position(other.position);
-		}
+		this.xPosition = other.getX();
+		this.yPosition = other.getY();
 	}
 
 	
 	public Food() { //Random constructor
 		this.foodType = FoodType.values()[new java.util.Random().nextInt(FoodType.values().length)];
 		this.weight = new java.util.Random().nextInt(5) + 1; // Random weight between 1 and 5
-		this.position = new Position(0, 0); // Default position, can be updated later
+		this.xPosition = 0; // Default position, can be updated later
+		this.yPosition = 0;
 	}
 	
 
@@ -61,22 +59,18 @@ public class Food implements ITerrain {
 		this.weight = weight;
 	}
 
-	public Position getPosition() {
-		return position;
-	}
-
-
 	@Override
 	public void setPosition(int row, int col) {
-		this.position = new Position(row, col);
+		this.xPosition = row;
+		this.yPosition = col;
 	}
 
 	public int getX() {
-		return position.getX();
+		return this.xPosition;
 	}
 
 	public int getY() {
-		return position.getY();
+		return this.yPosition;
 	}
 
 
@@ -84,7 +78,7 @@ public class Food implements ITerrain {
 
 
 	@Override
-	public String getPseudoSymbol() {
+	public String getPseudoSymbol(){
 		switch (foodType) {
 			case KRILL:
 				return "Kr";
@@ -97,12 +91,12 @@ public class Food implements ITerrain {
 			case MACKEREL:
 				return "Ma";
 			default:
-				return "Food";
+				throw new IllegalArgumentException("Somehow the food type is invalid"); //Unchecked exception on purpose
 		}
 	}
 
 	@Override
 	public String toString() {
-		return "foodType=" + foodType + ", weight=" + weight + ", position=" + position;
+		return "foodType=" + foodType + ", weight=" + weight + ", xPosition=" + xPosition + ", yPosition=" + yPosition;
 	}
 }
