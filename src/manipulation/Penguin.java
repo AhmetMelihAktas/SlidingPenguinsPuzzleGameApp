@@ -31,14 +31,6 @@ public abstract class Penguin implements ITerrain {
 	}
 	
 	
-
-	/**
-	 * Stuns the penguin, no movement for next turn.
-	 */
-	public void stun() {
-		isStunned = true;
-	}
-
 	public void specialPower() {} //Do nothing because i don't know what arda intended this for
 	public String getPseudoSymbol() { return name; }
 
@@ -114,6 +106,10 @@ public abstract class Penguin implements ITerrain {
 	 */
 	public boolean isStunned() {
 		return isStunned;
+	}
+
+	public void setStunned(boolean stunned) {
+		isStunned = stunned;
 	}
 	
 
