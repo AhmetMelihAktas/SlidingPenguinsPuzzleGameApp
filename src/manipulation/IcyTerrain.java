@@ -1,7 +1,7 @@
-package manupilation;
+package manipulation;
 
 import java.util.Random;
-import manupilation.Penguin.Direction;
+import manipulation.Penguin.Direction;
 
 /**
  * Represents the game map and handles the physics, movement rules, and object placement.

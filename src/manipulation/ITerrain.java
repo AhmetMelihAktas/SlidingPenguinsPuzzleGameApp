@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 /**
  * Common interface for all objects on the map (Penguins, Food, Hazards, EmptySquare).

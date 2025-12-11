@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 public class HoleInIce extends Hazard {
     private boolean isPlugged;
@@ -13,6 +13,17 @@ public class HoleInIce extends Hazard {
 
     public void setPlugged(boolean plugged) {
         isPlugged = plugged;
-    }   
+    } 
+
+
+    @Override
+    public String getPseudoSymbol() {
+        if (isPlugged) {
+            return "PH";
+        } else {
+            return "HI";
+        }
+    }
+    
     
 }

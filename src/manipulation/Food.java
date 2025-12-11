@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 /**
  * Represents food items.

@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 /**
  * Represents an empty cell on the grid.

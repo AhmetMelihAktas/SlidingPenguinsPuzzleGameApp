@@ -1,7 +1,7 @@
-package manupilation;
+package manipulation;
 
 import java.util.Scanner;
-import manupilation.Penguin.Direction;
+import manipulation.Penguin.Direction;
 
 /**
  * Handles the game loop, user interactions, and turn management.

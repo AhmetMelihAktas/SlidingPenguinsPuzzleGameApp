@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 /**
  * Main entry point for the Sliding Penguins Puzzle Game.

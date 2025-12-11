@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 import java.util.ArrayList;
 import java.util.Random;

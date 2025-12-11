@@ -1,4 +1,4 @@
-package manupilation;
+package manipulation;
 
 public class RoyalPenguin extends Penguin{
     public RoyalPenguin(String name, Position position) {
