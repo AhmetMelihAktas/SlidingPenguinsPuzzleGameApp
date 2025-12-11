@@ -1,196 +1,188 @@
 package manipulation;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import manipulation.Penguin.Direction;
 
 /**
  * Handles the game loop, user interactions, and turn management.
- * It acts as the controller between the user and the IcyTerrain model.
+ * AI Logic updated: Food > Safe > Hazard > Water.
  */
 public class GameMenu {
 
     private IcyTerrain icyTerrain;
     private Scanner scanner;
     private final int TOTAL_TURNS = 4;
-    private final String PLAYER_PENGUIN_ID = "P2"; // The penguin controlled by the user
+    private final String PLAYER_PENGUIN_ID = "P2"; 
 
     public GameMenu() {
         this.icyTerrain = new IcyTerrain();
         this.scanner = new Scanner(System.in);
     }
 
-    /**
-     * Starts the main game loop.
-     */
     public void start() {
         System.out.println("Welcome to Sliding Penguins Puzzle Game App.");
-        System.out.println("Generating 10x10 icy terrain...");
         
-        // Initial display of the grid
         icyTerrain.printStatus();
+        System.out.println("These are the penguins on the icy terrain:");
+        printPenguinInfo("P1", 1);
+        printPenguinInfo("P2", 2);
+        printPenguinInfo("P3", 3);
 
-        // Game Loop: 4 Turns for each penguin
         for (int turn = 1; turn <= TOTAL_TURNS; turn++) {
-            System.out.println("\n==========================================");
-            System.out.println("                 TURN " + turn);
-            System.out.println("==========================================");
-
-            // Execute turns for P1, P2, and P3 sequentially
-            playTurn("P1");
-            playTurn("P2");
-            playTurn("P3");
+            playTurn("P1", turn);
+            playTurn("P2", turn);
+            playTurn("P3", turn);
         }
 
-        System.out.println("\n*** GAME OVER ***");
+        System.out.println("\nGAME OVER");
         displayScoreboard();
     }
 
-    /**
-     * Manages a single turn for a specific penguin.
-     * @param penguinName The ID of the penguin (e.g., "P1")
-     */
-    private void playTurn(String penguinName) {
+    private void printPenguinInfo(String pName, int num) {
+        Penguin p = findPenguinOnMap(pName);
+        if (p != null) {
+            String suffix = pName.equals(PLAYER_PENGUIN_ID) ? " ---> YOUR PENGUIN" : "";
+            System.out.println("- Penguin " + num + " (" + pName + "): " + p.getClass().getSimpleName() + suffix);
+        }
+    }
+
+    private void playTurn(String penguinName, int turn) {
         Penguin currentPenguin = findPenguinOnMap(penguinName);
 
-        // If the penguin is not found (e.g., fell into water or a hole), skip turn
-        if (currentPenguin == null) {
-            System.out.println(penguinName + " is no longer in the game (eliminated).");
-            return;
-        }
+        if (currentPenguin == null) return;
 
-        // Check for Stun status (from LightIceBlock collision)
+        String header = "*** Turn " + turn + " " + penguinName;
+        if (penguinName.equals(PLAYER_PENGUIN_ID)) header += " (Your Penguin)";
+        System.out.println("\n" + header + ":");
+
         if (currentPenguin.isStunned()) {
-            System.out.println("!!! " + penguinName + " is STUNNED and skips this turn!");
-            currentPenguin.setStunned(false); // Reset stun for next turn
+            System.out.println(penguinName + " is temporarily stunned and skips this turn.");
+            currentPenguin.setStunned(false);
             return;
         }
 
-        System.out.println("\n--> Turn for: " + penguinName + " (" + currentPenguin.getClass().getSimpleName() + ")");
-
-        // Determine if it is the Human Player or AI
         if (penguinName.equals(PLAYER_PENGUIN_ID)) {
             handlePlayerInput(currentPenguin);
         } else {
             handleAiLogic(currentPenguin);
         }
 
-        // Show the grid state after the move
+        System.out.println("New state of the grid:");
         icyTerrain.printStatus();
     }
 
-    /**
-     * Handles input for the human player.
-     */
+    // ... (Diğer kısımlar aynı) ...
+
     private void handlePlayerInput(Penguin p) {
-        System.out.println("*** YOUR PENGUIN ***");
+        boolean useAbility = askYesNo("Will " + p.getName() + " use its special action? Answer with Y or N");
 
-        // 1. Ask for Special Ability
-        boolean useAbility = askYesNo("Do you want to use your special action? (Y/N)");
+        // 1. Yetenek bilgisini tüm penguen türleri için kaydet!
+        // Bu satır King ve Emperor'ın durma özelliğini açıp kapatır.
+        p.setAbilityActive(useAbility);
 
-        // Royal Penguin Logic (Safe Step instead of Slide)
         if (useAbility && p instanceof RoyalPenguin) {
-            Direction dir = askDirection("Choose a direction for Safe Step (U/D/L/R)");
+            Direction dir = askDirection("Which direction will " + p.getName() + " move? Answer with U, D, L, R");
+            System.out.println(p.getName() + " stops at an empty square using its special action.");
             icyTerrain.moveRoyalOneStep((RoyalPenguin) p, dir);
-            return; // Turn ends after special move
+            return;
         }
 
-        // Rockhopper Logic (Prepare to Jump)
         if (useAbility && p instanceof RockhopperPenguin) {
             ((RockhopperPenguin) p).setPreparedToJump(true);
-            System.out.println(">> Special Action Active: Prepared to jump over a hazard!");
+            System.out.println(p.getName() + " prepares to jump over hazard.");
         }
 
-        // 2. Ask for Movement Direction
-        Direction dir = askDirection("Choose a direction to SLIDE (U/D/L/R)");
+        Direction dir = askDirection("Which direction will " + p.getName() + " move? Answer with U, D, L, R");
         icyTerrain.slideObject(p, dir);
+        
+        // Tur bitince yeteneği kapat (Temizlik)
+        p.setAbilityActive(false); 
     }
 
-    /**
-     * Handles logic for AI (Non-Player Characters).
-     * Corrected to follow assignment rules
-     */
     private void handleAiLogic(Penguin p) {
-        // 1. Decide the best direction based on priorities (Food > Safe > Hazard > Water)
         Direction bestDir = decideAiDirection(p);
-        
-        // 2. Determine Ability Usage
-        // 30% base chance
         boolean useAbility = Math.random() < 0.3; 
-
-        // Rockhopper Exception
-        // "The first time they decide to move in the direction of a hazard, they will automatically use their action."
+        
         if (p instanceof RockhopperPenguin) {
             ITerrain target = getObjectInDirection(p, bestDir);
-            if (target instanceof Hazard) {
-                useAbility = true; // Force ability if heading towards a hazard
-            }
+            if (target instanceof Hazard) useAbility = true;
             ((RockhopperPenguin) p).setPreparedToJump(useAbility);
         }
 
-        System.out.println(p.getPseudoSymbol() + " chooses to move " + bestDir);
+        // AI'ın kararını da penguene ilet
+        p.setAbilityActive(useAbility);
 
-        // 3. Execute Move
+        if (!useAbility && !(p instanceof RoyalPenguin)) {
+            System.out.println(p.getName() + " does NOT use its special action.");
+        } else if (useAbility) {
+            System.out.println(p.getName() + " chooses to USE its special action.");
+        }
+
+        System.out.println(p.getName() + " chooses to move " + bestDir + ".");
+
         if (useAbility && p instanceof RoyalPenguin) {
-            System.out.println(p.getPseudoSymbol() + " uses Safe Step.");
             icyTerrain.moveRoyalOneStep((RoyalPenguin) p, bestDir);
         } else {
-            if (useAbility && !(p instanceof RockhopperPenguin)) {
-                 System.out.println(p.getPseudoSymbol() + " activated Special Action.");
-            }
-            // Rockhopper's ability is handled inside IcyTerrain.slideObject via 'preparedToJump' flag
             icyTerrain.slideObject(p, bestDir);
         }
+        
+        // AI turu bitince de kapat
+        p.setAbilityActive(false);
     }
 
+    // ... (Diğer metodlar aynı) ...
+
     /**
-     * Helper to decide AI movement based on priority rules
-     * Priority: Food > Empty > Hazard (Non-Hole) > Water/Hole
+     * AI Logic based on rules:
+     * 1. Food
+     * 2. Empty Square (Safe)
+     * 3. Hazard (Non-Hole)
+     * 4. Water / Hole (Death)
      */
     private Direction decideAiDirection(Penguin p) {
-        java.util.List<Direction> foodDirs = new java.util.ArrayList<>();
-        java.util.List<Direction> emptyDirs = new java.util.ArrayList<>();
-        java.util.List<Direction> hazardDirs = new java.util.ArrayList<>(); // Non-Hole hazards
-        java.util.List<Direction> deathDirs = new java.util.ArrayList<>();  // Water or Hole
+        List<Direction> foodDirs = new ArrayList<>();
+        List<Direction> safeDirs = new ArrayList<>();
+        List<Direction> hazardDirs = new ArrayList<>();
+        List<Direction> deathDirs = new ArrayList<>();
 
         for (Direction dir : Direction.values()) {
             ITerrain target = getObjectInDirection(p, dir);
 
-            if (target == null) { // Out of bounds (Water)
-                deathDirs.add(dir);
+            if (target == null) { 
+                deathDirs.add(dir); // Water
             } else if (target instanceof Food) {
                 foodDirs.add(dir);
             } else if (target instanceof EmptySquare) {
-                emptyDirs.add(dir);
+                safeDirs.add(dir);
             } else if (target instanceof Hazard) {
                 if (target instanceof HoleInIce && !((HoleInIce) target).isPlugged()) {
                     deathDirs.add(dir); // Open hole is same as water
                 } else {
-                    hazardDirs.add(dir); // Other hazards (can be hit if necessary)
+                    hazardDirs.add(dir); // Block or SeaLion
                 }
             } else {
-                emptyDirs.add(dir); // Default fallback (e.g. Plugged Hole)
+                safeDirs.add(dir); // Fallback
             }
         }
 
-        // Selection Logic 
-        if (!foodDirs.isEmpty()) return pickRandom(foodDirs);   // 1. Prioritize Food
-        if (!emptyDirs.isEmpty()) return pickRandom(emptyDirs); // 2. Safe Move
-        if (!hazardDirs.isEmpty()) return pickRandom(hazardDirs); // 3. Hazard (except Hole)
-        return pickRandom(deathDirs); // 4. Water/Hole (No choice)
+        if (!foodDirs.isEmpty()) return pickRandom(foodDirs);
+        if (!safeDirs.isEmpty()) return pickRandom(safeDirs);
+        if (!hazardDirs.isEmpty()) return pickRandom(hazardDirs);
+        return pickRandom(deathDirs);
     }
-
-    // Helper to simulate "What is in that direction?"
+    
     private ITerrain getObjectInDirection(Penguin p, Direction dir) {
         int r = p.getX() + dir.getDeltaRow();
         int c = p.getY() + dir.getDeltaCol();
-        return icyTerrain.getTerrainGrid().getObjectAt(r, c); // Returns null if out of bounds
+        return icyTerrain.getTerrainGrid().getObjectAt(r, c);
     }
 
-    private Direction pickRandom(java.util.List<Direction> dirs) {
-        if (dirs.isEmpty()) return Direction.UP; // Should not happen
+    private Direction pickRandom(List<Direction> dirs) {
+        if (dirs.isEmpty()) return Direction.UP;
         return dirs.get((int)(Math.random() * dirs.size()));
     }
-    // --- Helper Methods ---
 
     private Penguin findPenguinOnMap(String name) {
         TerrainGrid grid = icyTerrain.getTerrainGrid();
@@ -206,22 +198,24 @@ public class GameMenu {
     }
 
     private void displayScoreboard() {
-        // Logic to calculate and display scores would go here
-        System.out.println("Calculating scores... (To be implemented in ScoreBoard class)");
+        // Scoreboard logic needs to access all penguins (even dead ones).
+        // Since we only find on map, dead ones are lost. 
+        // For now, this is a placeholder.
+        System.out.println("SCOREBOARD FOR THE PENGUINS *****");
     }
 
-    private boolean askYesNo(String message) {
-        System.out.print(message + " -> ");
+    private boolean askYesNo(String msg) {
+        System.out.print(msg + " --> ");
         while (true) {
             String input = scanner.next().trim().toUpperCase();
             if (input.equals("Y")) return true;
             if (input.equals("N")) return false;
-            System.out.print("Invalid input. Please enter Y or N: ");
+            System.out.print("Incorrect input. " + msg + " --> ");
         }
     }
 
-    private Direction askDirection(String message) {
-        System.out.print(message + " -> ");
+    private Direction askDirection(String msg) {
+        System.out.print(msg + " --> ");
         while (true) {
             String input = scanner.next().trim().toUpperCase();
             switch (input) {
@@ -229,7 +223,7 @@ public class GameMenu {
                 case "D": return Direction.DOWN;
                 case "L": return Direction.LEFT;
                 case "R": return Direction.RIGHT;
-                default: System.out.print("Invalid direction. Use U, D, L, R: ");
+                default: System.out.print("Incorrect input. " + msg + " --> ");
             }
         }
     }

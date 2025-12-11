@@ -2,118 +2,75 @@ package manipulation;
 
 import java.util.ArrayList;
 
-/**
- * Abstract class representing a Penguin.
- * Each penguin has a name, position, foods it has collected, and possession state.
- * Penguins can slide in different directions and have special powers.
- *
- * @author Arda Aksoy
- */
 public abstract class Penguin implements ITerrain {
-	
-	private String name;
-	private int xPosition;
-	private int yPosition;
-	private ArrayList<Food> foods;
-	private boolean isPossessed;
-	private boolean isStunned;
     
-	public enum Direction {UP, DOWN, LEFT, RIGHT}
+    private String name;
+    private int xPosition;
+    private int yPosition;
+    private ArrayList<Food> foods;
+    private boolean isStunned;
+    
+    // Ability state
+    private boolean abilityActive = false; 
 
+    public enum Direction {
+        UP(-1, 0), DOWN(1, 0), LEFT(0, -1), RIGHT(0, 1);
+        private final int deltaRow;
+        private final int deltaCol;
+        Direction(int dr, int dc) { this.deltaRow = dr; this.deltaCol = dc; }
+        public int getDeltaRow() { return deltaRow; }
+        public int getDeltaCol() { return deltaCol; }
+        public Direction getOpposite() {
+            switch(this) {
+                case UP: return DOWN;
+                case DOWN: return UP;
+                case LEFT: return RIGHT;
+                case RIGHT: return LEFT;
+                default: return null;
+            }
+        }
+    }
 
-	public Penguin(String name) {
-		this.name = name;
-		this.xPosition = 0;
-		this.yPosition = 0;
-		this.foods = new ArrayList<>();
-		this.isPossessed = false;
-		isStunned = false;
-	}
-	
-	
-	public void specialPower() {} //Do nothing because i don't know what arda intended this for
-	public String getPseudoSymbol() { return name; }
+    public Penguin(String name) {
+        this.name = name;
+        this.xPosition = 0;
+        this.yPosition = 0;
+        this.foods = new ArrayList<>();
+        this.isStunned = false;
+        this.abilityActive = false;
+    }
 
-	@Override
-	public int getX() { return xPosition; }
+    public abstract boolean shouldStopEarly(); 
+    public abstract void loseLightestFood();
 
-	@Override
-	public int getY() { return yPosition; }
-	
-	/**
-	 * Gets the total weight of all foods collected by this penguin.
-	 * 
-	 * @return the total weight of all foods
-	 */
-	public int getTotalFoodWeight() {
-		int totalWeight = 0;
-		for (Food food : foods) {
-			totalWeight += food.getWeight();
-		}
-		return totalWeight;
-	}
-	
-	/**
-	 * Adds a food item to the penguin's collection.
-	 * 
-	 * @param food the food to add
-	 */
-	public void addFood(Food food) {
-		foods.add(food);
-	}
-	
-	/**
-	 * Removes a food item from the penguin's collection.
-	 * 
-	 * @param food the food to remove
-	 * @return true if the food was removed, false otherwise
-	 */
-	public boolean removeFood(Food food) {
-		return foods.remove(food);
-	}
-	
+    // --- Ability Management ---
+    public boolean isAbilityActive() { return abilityActive; }
+    
+    /**
+     * Sets the ability active state. 
+     * Subclasses can override this to reset counters (like King/Emperor).
+     */
+    public void setAbilityActive(boolean active) { 
+        this.abilityActive = active; 
+    }
 
-	public ArrayList<Food> getFoods() {
-		return new ArrayList<>(foods);
-	}
-	
-	/**
-	 * Gets the name of the penguin.
-	 * 
-	 * @return the penguin's name
-	 */
-	public String getName() {
-		return name;
-	}
-	
+    // --- Common Methods ---
+    public void addFood(Food f) { foods.add(f); }
+    public boolean removeFood(Food f) { return foods.remove(f); }
+    public ArrayList<Food> getFoods() { return new ArrayList<>(foods); }
+    
+    public int getTotalFoodWeight() {
+        int total = 0;
+        for (Food f : foods) total += f.getWeight();
+        return total;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
-	
-	@Override
-	public void setPosition(int row, int col) {
-		this.xPosition = row;
-		this.yPosition = col;
-	}
-	
-	public boolean isPossessed() {
-		return isPossessed;
-	}
-	/**
-	 * return true if stunned.
-	 * @return isStunned?
-	 */
-	public boolean isStunned() {
-		return isStunned;
-	}
+    public boolean isStunned() { return isStunned; }
+    public void setStunned(boolean s) { isStunned = s; }
+    public String getName() { return name; }
 
-	public void setStunned(boolean stunned) {
-		isStunned = stunned;
-	}
-	
-
-	public void setPossessed(boolean possessed) {
-		isPossessed = possessed;
-	}
+    @Override public String getPseudoSymbol() { return name; }
+    @Override public int getX() { return xPosition; }
+    @Override public int getY() { return yPosition; }
+    @Override public void setPosition(int r, int c) { this.xPosition = r; this.yPosition = c; }
 }

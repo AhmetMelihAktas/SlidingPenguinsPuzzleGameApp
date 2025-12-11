@@ -15,15 +15,12 @@ public class HoleInIce extends Hazard {
         isPlugged = plugged;
     } 
 
-
     @Override
     public String getPseudoSymbol() {
         if (isPlugged) {
-            return "PH";
+            return "PH"; // Plugged Hole
         } else {
-            return "HI";
+            return "HI"; // Hole In Ice
         }
     }
-    
-    
 }
