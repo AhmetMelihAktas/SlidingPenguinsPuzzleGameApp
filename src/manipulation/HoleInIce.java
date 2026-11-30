@@ -1,5 +1,10 @@
 package manipulation;
 
+/**
+ * Represents a hole in the ice that can trap penguins.
+ * Can be plugged with the royal penguin's special ability.
+ * Displays as "HI" when unplugged or "PH" when plugged.
+ */
 public class HoleInIce extends Hazard {
     private boolean isPlugged;
 

@@ -2,6 +2,11 @@ package manipulation;
 
 import java.util.ArrayList;
 
+/**
+ * Abstract base class representing a penguin in the game.
+ * Handles penguin state including position, food inventory, and special abilities.
+ * Subclasses implement specific penguin types with unique sliding behaviors.
+ */
 public abstract class Penguin implements ITerrain {
     
     private String name;
@@ -11,7 +16,8 @@ public abstract class Penguin implements ITerrain {
     private boolean isStunned;
     
     // Ability state
-    private boolean abilityActive = false; 
+    private boolean abilityActive = false;
+    private boolean abilityUsed = false; 
 
     public enum Direction {
         UP(-1, 0), DOWN(1, 0), LEFT(0, -1), RIGHT(0, 1);
@@ -38,6 +44,7 @@ public abstract class Penguin implements ITerrain {
         this.foods = new ArrayList<>();
         this.isStunned = false;
         this.abilityActive = false;
+        this.abilityUsed = false;
     }
 
     public abstract boolean shouldStopEarly(); 
@@ -45,13 +52,20 @@ public abstract class Penguin implements ITerrain {
 
     // --- Ability Management ---
     public boolean isAbilityActive() { return abilityActive; }
+    public boolean hasUsedAbility() { return abilityUsed; }
     
     /**
      * Sets the ability active state. 
+     * Can only activate the ability if it hasn't been used yet.
      * Subclasses can override this to reset counters (like King/Emperor).
      */
     public void setAbilityActive(boolean active) { 
-        this.abilityActive = active; 
+        if (active && !abilityUsed) {
+            this.abilityActive = true;
+            this.abilityUsed = true;
+        } else if (!active) {
+            this.abilityActive = false;
+        }
     }
 
     // --- Common Methods ---

@@ -1,6 +1,10 @@
 package input;
 import java.util.Scanner;
 
+/**
+ * Handles user input validation and prompts for the game.
+ * Provides methods to get direction and special action input from players.
+ */
 public class UserInput {
     public static Scanner scanner = new Scanner(System.in);
 

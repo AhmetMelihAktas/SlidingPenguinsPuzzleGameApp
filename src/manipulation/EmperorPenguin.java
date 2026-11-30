@@ -1,6 +1,11 @@
 package manipulation;
 import java.util.Comparator;
 
+/**
+ * EmperorPenguin extends the Penguin class with special sliding mechanics.
+ * Stops sliding after exactly 3 squares when ability is active.
+ * Loses the lightest food item from its inventory.
+ */
 public class EmperorPenguin extends Penguin {
     private int slideCounter = 0;
 

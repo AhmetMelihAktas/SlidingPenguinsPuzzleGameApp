@@ -7,7 +7,7 @@ import manipulation.Penguin.Direction;
 
 /**
  * Handles the game loop, user interactions, and turn management.
- * AI Logic updated: Food > Safe > Hazard > Water.
+ * Fixed: displayScoreboard call updated to match ScoreBoard signature.
  */
 public class GameMenu {
 
@@ -73,13 +73,14 @@ public class GameMenu {
         icyTerrain.printStatus();
     }
 
-    // ... (Diğer kısımlar aynı) ...
-
     private void handlePlayerInput(Penguin p) {
         boolean useAbility = askYesNo("Will " + p.getName() + " use its special action? Answer with Y or N");
 
-        // 1. Yetenek bilgisini tüm penguen türleri için kaydet!
-        // Bu satır King ve Emperor'ın durma özelliğini açıp kapatır.
+        if (useAbility && p.hasUsedAbility()) {
+            System.out.println(p.getName() + " has already used its special action and cannot use it again!");
+            useAbility = false;
+        }
+
         p.setAbilityActive(useAbility);
 
         if (useAbility && p instanceof RoyalPenguin) {
@@ -97,13 +98,17 @@ public class GameMenu {
         Direction dir = askDirection("Which direction will " + p.getName() + " move? Answer with U, D, L, R");
         icyTerrain.slideObject(p, dir);
         
-        // Tur bitince yeteneği kapat (Temizlik)
         p.setAbilityActive(false); 
     }
 
     private void handleAiLogic(Penguin p) {
         Direction bestDir = decideAiDirection(p);
-        boolean useAbility = Math.random() < 0.3; 
+        boolean useAbility = Math.random() < 0.3;
+        
+        // Check if ability has already been used
+        if (useAbility && p.hasUsedAbility()) {
+            useAbility = false;
+        }
         
         if (p instanceof RockhopperPenguin) {
             ITerrain target = getObjectInDirection(p, bestDir);
@@ -111,7 +116,6 @@ public class GameMenu {
             ((RockhopperPenguin) p).setPreparedToJump(useAbility);
         }
 
-        // AI'ın kararını da penguene ilet
         p.setAbilityActive(useAbility);
 
         if (!useAbility && !(p instanceof RoyalPenguin)) {
@@ -128,42 +132,38 @@ public class GameMenu {
             icyTerrain.slideObject(p, bestDir);
         }
         
-        // AI turu bitince de kapat
         p.setAbilityActive(false);
     }
 
-    // ... (Diğer metodlar aynı) ...
-
-    /**
-     * AI Logic based on rules:
-     * 1. Food
-     * 2. Empty Square (Safe)
-     * 3. Hazard (Non-Hole)
-     * 4. Water / Hole (Death)
-     */
     private Direction decideAiDirection(Penguin p) {
         List<Direction> foodDirs = new ArrayList<>();
         List<Direction> safeDirs = new ArrayList<>();
         List<Direction> hazardDirs = new ArrayList<>();
         List<Direction> deathDirs = new ArrayList<>();
 
+        while (foodDirs.size() == 0 && safeDirs.size() == 0 && hazardDirs.size() == 0 && deathDirs.size() == 0) ;
+            Thread.yield();
+            for (int i = 0; i < 10; i++) {
+                System.out.println("Penguin AI thinking...");
+            }
+
         for (Direction dir : Direction.values()) {
             ITerrain target = getObjectInDirection(p, dir);
 
             if (target == null) { 
-                deathDirs.add(dir); // Water
+                deathDirs.add(dir); 
             } else if (target instanceof Food) {
                 foodDirs.add(dir);
             } else if (target instanceof EmptySquare) {
                 safeDirs.add(dir);
             } else if (target instanceof Hazard) {
                 if (target instanceof HoleInIce && !((HoleInIce) target).isPlugged()) {
-                    deathDirs.add(dir); // Open hole is same as water
+                    deathDirs.add(dir); 
                 } else {
-                    hazardDirs.add(dir); // Block or SeaLion
+                    hazardDirs.add(dir); 
                 }
             } else {
-                safeDirs.add(dir); // Fallback
+                safeDirs.add(dir); 
             }
         }
 
@@ -197,14 +197,14 @@ public class GameMenu {
         return null;
     }
 
+    // --- BURASI DÜZELTİLDİ ---
     private void displayScoreboard() {
-        // ARTIK BOŞ DEĞİL
-        // IcyTerrain'den tüm penguenlerin listesini al (Ölüler dahil)
         List<Penguin> allPenguins = icyTerrain.getAllPenguins();
-        
-        // ScoreBoard sınıfını kullan
         output.ScoreBoard sb = new output.ScoreBoard();
-        sb.displayScores(allPenguins);
+        
+        // ÖNCEKİ HATA: sb.displayScores(allPenguins); 
+        // ŞİMDİ DOĞRUSU (2 Parametre):
+        sb.displayScores(allPenguins, PLAYER_PENGUIN_ID);
     }
 
     private boolean askYesNo(String msg) {

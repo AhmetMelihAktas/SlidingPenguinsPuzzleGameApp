@@ -1,6 +1,11 @@
 package manipulation;
 import java.util.Comparator;
 
+/**
+ * RockhopperPenguin extends the Penguin class with a jumping special ability.
+ * Can prepare to jump over obstacles or food items.
+ * Loses the lightest food item from its inventory.
+ */
 public class RockhopperPenguin extends Penguin {
     private boolean preparedToJump = false;
     public RockhopperPenguin(String name) { super(name); }
